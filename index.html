@@ -799,6 +799,27 @@
         margin-bottom: 18px;
       }
 
+      .email-modal-gmail {
+        display: block;
+        margin-top: 10px;
+        height: 44px;
+        line-height: 42px;
+        border-radius: 999px;
+        border: 1px solid #1b2a2f;
+        color: #1b2a2f;
+        font-size: 14px;
+        font-weight: 600;
+        text-decoration: none;
+        cursor: pointer;
+      }
+      .email-modal-gmail[hidden] {
+        display: none;
+      }
+      .email-modal-gmail:hover {
+        background: #f5f8f9;
+        text-decoration: none;
+      }
+
       .email-modal-copy {
         width: 100%;
         height: 44px;
@@ -1068,6 +1089,21 @@
       }
       .cert-close:hover {
         color: var(--text);
+      }
+      .cert-download {
+        justify-self: center;
+        padding: 9px 22px;
+        border-radius: 999px;
+        background: #2ea043;
+        color: #fff;
+        font-size: 14px;
+        font-weight: 600;
+        text-decoration: none;
+        cursor: pointer;
+      }
+      .cert-download:hover {
+        background: #3fb950;
+        text-decoration: none;
       }
       .cert-modal-box img {
         width: 100%;
@@ -1433,6 +1469,43 @@
           transition: none;
         }
       }
+
+      /* ---- Small screens only (phones / landscape phones). Laptops are untouched. ---- */
+      @media (max-width: 950px) {
+        .cert-modal-box,
+        .email-modal-box {
+          max-height: 92vh;
+          max-height: 92dvh;
+          overflow-y: auto;
+        }
+      }
+      @media (max-width: 950px) and (max-height: 520px) {
+        .cert-modal-box img {
+          max-height: 52vh;
+          max-height: 52dvh;
+        }
+        .email-modal-box {
+          padding: 18px 20px;
+        }
+        .email-modal-address {
+          margin-bottom: 12px;
+        }
+        .email-modal-copy,
+        .email-modal-gmail {
+          height: 38px;
+          line-height: 36px;
+          margin-top: 6px;
+        }
+      }
+      @media (max-width: 360px) {
+        .email-modal-address {
+          font-size: 15px;
+          padding: 10px;
+        }
+        .email-modal-box {
+          padding: 24px 16px;
+        }
+      }
     </style>
   </head>
   <body>
@@ -1692,6 +1765,31 @@
         <button class="email-modal-copy" id="copyEmailBtn" type="button">
           Copy
         </button>
+        <a
+          class="email-modal-gmail"
+          id="gmailBtn"
+          hidden
+          target="_blank"
+          rel="noopener"
+          data-i18n="modal.gmail"
+          >Open in Gmail</a
+        >
+        <a
+          class="email-modal-gmail"
+          id="waAppBtn"
+          hidden
+          data-i18n="modal.waApp"
+          >Open WhatsApp</a
+        >
+        <a
+          class="email-modal-gmail"
+          id="waWebBtn"
+          hidden
+          target="_blank"
+          rel="noopener"
+          data-i18n="modal.waWeb"
+          >Open WhatsApp Web</a
+        >
       </div>
     </div>
 
@@ -1715,6 +1813,14 @@
           </button>
         </div>
         <img id="certImg" alt="" />
+        <a
+          id="certDownload"
+          class="cert-download"
+          hidden
+          download
+          data-i18n="modal.download"
+          >Download</a
+        >
       </div>
     </div>
 
@@ -1781,6 +1887,11 @@
             "modal.copyEmail": "Copy Email",
             "modal.copied": "Copied!",
             "modal.close": "Close",
+            "act.download": "View & download",
+            "modal.download": "Download",
+            "modal.gmail": "Open in Gmail",
+            "modal.waApp": "Open WhatsApp",
+            "modal.waWeb": "Open WhatsApp Web",
             "projects.title": "Pinned projects",
             "filter.all": "All",
             "filter.web": "Web",
@@ -1854,6 +1965,11 @@
             "modal.copyEmail": "ای میل کاپی کریں",
             "modal.copied": "کاپی ہو گیا!",
             "modal.close": "بند کریں",
+            "act.download": "دیکھیں اور ڈاؤن لوڈ کریں",
+            "modal.download": "ڈاؤن لوڈ",
+            "modal.gmail": "جی میل میں کھولیں",
+            "modal.waApp": "واٹس ایپ کھولیں",
+            "modal.waWeb": "واٹس ایپ ویب کھولیں",
             "projects.title": "نمایاں پروجیکٹس",
             "filter.all": "سب",
             "filter.web": "ویب",
@@ -2045,8 +2161,10 @@
             title: "Resume",
             handle: "Click to download",
             action: "act.download",
-            image: "assets/resume.jpg",
-            download: {
+            // Resume opens in the same popup as certificates, with a Download button.
+            // image = preview shown in the popup, file = what gets downloaded.
+            resume: {
+              image: "assets/resume.jpg",
               file: "assets/resume.jpg",
               name: "Muhammad-Ishaque-Resume.jpg",
             },
@@ -2246,7 +2364,7 @@
         // To add another one, copy a line and change name and image.
         const CERTS = [
           { name: "SMIU", image: "certificates/smiu.jpg", badge: "b-edu" },
-          { name: "SMIT", image: "certificates/smit.jpg", badge: "b-smit" },
+          { name: "SMIT", image: "images/SMIT.png", badge: "b-smit" },
         ];
 
         const DAY_LABELS = ["", "Mon", "", "Wed", "", "Fri", ""];
@@ -2394,6 +2512,25 @@
             ),
             h("span", { class: "go" }, t(entry.action)),
           ];
+          if (entry.resume) {
+            return h(
+              "button",
+              {
+                type: "button",
+                class: "social-card",
+                onclick: (e) =>
+                  openCert(
+                    {
+                      name: entry.title,
+                      image: entry.resume.image,
+                      download: entry.resume,
+                    },
+                    e.currentTarget,
+                  ),
+              },
+              ...body,
+            );
+          }
           if (entry.popup) {
             return h(
               "button",
@@ -2677,6 +2814,24 @@
           );
           $("#modalEmailText").textContent = entry.handle;
           copyBtn.textContent = t(copyLabelKey);
+          const gm = $("#gmailBtn");
+          const waApp = $("#waAppBtn");
+          const waWeb = $("#waWebBtn");
+          const isMail = entry.popup.label === "modal.email";
+          const isWa = entry.popup.label === "modal.whatsapp";
+          const phone = String(entry.handle).replace(/\D/g, "");
+          gm.hidden = !isMail;
+          if (isMail)
+            gm.href =
+              "https://mail.google.com/mail/?view=cm&fs=1&to=" +
+              encodeURIComponent(entry.handle);
+          waApp.hidden = !isWa;
+          waWeb.hidden = !isWa;
+          if (isWa) {
+            // whatsapp:// opens the installed WhatsApp app directly (no web login)
+            waApp.href = "whatsapp://send?phone=" + phone;
+            waWeb.href = "https://web.whatsapp.com/send?phone=" + phone;
+          }
           openModal(emailModal, opener);
         }
 
@@ -2699,6 +2854,15 @@
             img.src = placeholderImage(cert.image);
           };
           img.src = cert.image;
+          const dl = $("#certDownload");
+          if (cert.download) {
+            dl.href = cert.download.file;
+            dl.setAttribute("download", cert.download.name || "");
+            dl.hidden = false;
+          } else {
+            dl.hidden = true;
+            dl.removeAttribute("href");
+          }
           openModal(certModal, opener);
         }
 
@@ -2745,6 +2909,36 @@
           }),
         );
         copyBtn.addEventListener("click", handleCopy);
+
+        // "Send an email": try to open the mail app. If nothing opens
+        // (no mail app on this device), show the same email popup instead.
+        const contactMail = $("#contactMail");
+        if (contactMail) {
+          contactMail.addEventListener("click", (e) => {
+            e.preventDefault();
+            let opened = false;
+            const markOpened = () => {
+              opened = true;
+            };
+            window.addEventListener("blur", markOpened, { once: true });
+            document.addEventListener("visibilitychange", markOpened, {
+              once: true,
+            });
+            window.location.href = "mailto:" + CONFIG.email;
+            setTimeout(() => {
+              window.removeEventListener("blur", markOpened);
+              document.removeEventListener("visibilitychange", markOpened);
+              if (!opened)
+                openInfoPopup(
+                  {
+                    handle: CONFIG.email,
+                    popup: { label: "modal.email", copy: "modal.copyEmail" },
+                  },
+                  contactMail,
+                );
+            }, 1200);
+          });
+        }
 
         document.addEventListener("keydown", (e) => {
           if (!openedModal) return;
@@ -3208,27 +3402,53 @@
         }
 
         init();
+
+        /* Remember the scroll position so a reload does not jump to the top.
+           The page is built by JavaScript, so the browser cannot restore it itself. */
+        try {
+          history.scrollRestoration = "manual";
+        } catch (e) {}
+        const SCROLL_KEY = "portfolio:scrollY";
+        let savedY = 0;
+        try {
+          savedY = parseInt(sessionStorage.getItem(SCROLL_KEY) || "0", 10) || 0;
+        } catch (e) {}
+        let restoring = savedY > 0 && location.hash !== "#contact";
+        const stopRestoring = () => {
+          restoring = false;
+        };
+        ["wheel", "touchstart", "keydown", "mousedown"].forEach((ev) =>
+          window.addEventListener(ev, stopRestoring, {
+            once: true,
+            passive: true,
+          }),
+        );
+        const saveScroll = () => {
+          if (restoring) return;
+          try {
+            sessionStorage.setItem(SCROLL_KEY, String(Math.round(window.scrollY)));
+          } catch (e) {}
+        };
+        let scrollTimer = null;
+        window.addEventListener(
+          "scroll",
+          () => {
+            clearTimeout(scrollTimer);
+            scrollTimer = setTimeout(saveScroll, 120);
+          },
+          { passive: true },
+        );
+        window.addEventListener("pagehide", saveScroll);
+        if (restoring) {
+          [0, 200, 600, 1200].forEach((ms) =>
+            setTimeout(() => {
+              if (restoring && Math.abs(window.scrollY - savedY) > 4)
+                window.scrollTo(0, savedY);
+            }, ms),
+          );
+          setTimeout(stopRestoring, 1500);
+        }
       })();
-
-      if (item.image) {
-        const thumb = document.createElement("img");
-        thumb.src = item.image;
-        thumb.alt = item.title;
-        thumb.className = "card-thumb";
-        card.prepend(thumb);
-      }
-
-      if (item.download) {
-        card.addEventListener("click", function (e) {
-          e.preventDefault();
-          const a = document.createElement("a");
-          a.href = item.download.file;
-          a.download = item.download.name;
-          document.body.append(a);
-          a.click();
-          a.remove();
-        });
-      }
     </script>
   </body>
 </html>
